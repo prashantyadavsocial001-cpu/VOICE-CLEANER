@@ -1,3 +1,4 @@
+
 name: Build RTNR APK
 
 on:
@@ -14,9 +15,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract source code
+        run: unzip RTNR-2.0.0.zip
+
+      - name: Fix TensorFlow dependencies
         run: |
-          unzip RTNR-2.0.0.zip
-          
+          sed -i 's/tensorflow-lite:+/tensorflow-lite:2.7.0/g' RTNR-2.0.0/RTNR/build.gradle
+          sed -i 's/tensorflow-lite-select-tf-ops:+/tensorflow-lite-select-tf-ops:2.7.0/g' RTNR-2.0.0/RTNR/build.gradle
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -34,4 +39,5 @@ jobs:
         with:
           name: RTNR-APK
           path: RTNR-2.0.0/app/build/outputs/apk/debug/app-debug.apk
+          
           
