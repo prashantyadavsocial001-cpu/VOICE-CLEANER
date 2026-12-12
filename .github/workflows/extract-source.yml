@@ -1,0 +1,38 @@
+name: Extract Android Source Code
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p /tmp/rtnr-source
+          unzip -q RTNR-2.0.0.zip -d /tmp/rtnr-source
+
+          PROJECT_DIR=$(dirname "$(find /tmp/rtnr-source -type f -name settings.gradle -print -quit)")
+
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "/tmp/rtnr-source" ]; then
+            echo "Android project folder not found"
+            exit 1
+          fi
+
+          cp -a "$PROJECT_DIR"/. .
+
+      - name: Save extracted files to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Android project source" || echo "No changes"
+          git push
+          
